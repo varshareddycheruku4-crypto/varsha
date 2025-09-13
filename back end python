@@ -1,0 +1,74 @@
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+import datetime
+import random
+
+app = Flask(__name__)
+CORS(app)  # Allow cross-origin (so your HTML can call APIs)
+
+# -------------------------------
+# In-memory storage (replace with DB later)
+# -------------------------------
+transactions = []
+goals = []
+alerts = []
+
+# -------------------------------
+# ROUTES
+# -------------------------------
+
+@app.route("/")
+def home():
+    return {"message": "AI Finance Backend Running!"}
+
+# Add transaction
+@app.route("/transactions", methods=["POST"])
+def add_transaction():
+    data = request.json
+    data["date"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    transactions.append(data)
+
+    # Simple budget alert
+    if data.get("amount", 0) > 500:
+        alerts.append({"msg": f"⚠️ High spending alert: {data['category']} - ₹{data['amount']}"})
+
+    return jsonify({"success": True, "transaction": data})
+
+# Get all transactions
+@app.route("/transactions", methods=["GET"])
+def get_transactions():
+    return jsonify(transactions)
+
+# Add goal
+@app.route("/goals", methods=["POST"])
+def add_goal():
+    data = request.json
+    goals.append(data)
+    return jsonify({"success": True, "goal": data})
+
+# Get all goals
+@app.route("/goals", methods=["GET"])
+def get_goals():
+    return jsonify(goals)
+
+# Get alerts
+@app.route("/alerts", methods=["GET"])
+def get_alerts():
+    return jsonify(alerts)
+
+# Predictive spending (mock AI logic)
+@app.route("/predict", methods=["GET"])
+def predict_spending():
+    if not transactions:
+        forecast = [1000, 1200, 1400, 1600]  # default values
+    else:
+        amounts = [tx["amount"] for tx in transactions[-5:]]
+        avg = sum(amounts) / len(amounts)
+        forecast = [round(avg + random.randint(-100, 200)) for _ in range(4)]
+    return jsonify({"forecast": forecast})
+
+# -------------------------------
+# RUN
+# -------------------------------
+if __name__ == "__main__":
+    app.run(debug=True)
