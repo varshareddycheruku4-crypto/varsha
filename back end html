@@ -1,0 +1,119 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Finance Dashboard</title>
+
+  <!-- TailwindCSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100 p-6">
+  <h1 class="text-3xl font-bold mb-6">💰 AI Finance Dashboard</h1>
+
+  <!-- Spending Forecast -->
+  <div class="bg-white rounded-2xl shadow p-6 mb-6">
+    <h2 class="text-xl font-semibold mb-4">📈 Spending Forecast</h2>
+    <canvas id="forecastChart"></canvas>
+  </div>
+
+  <!-- Expense Breakdown -->
+  <div class="bg-white rounded-2xl shadow p-6 mb-6">
+    <h2 class="text-xl font-semibold mb-4">🛒 Expense Breakdown</h2>
+    <canvas id="expenseChart"></canvas>
+  </div>
+
+  <!-- Goals -->
+  <div class="bg-white rounded-2xl shadow p-6 mb-6">
+    <h2 class="text-xl font-semibold mb-4">🎯 Goals</h2>
+    <ul id="goalsList" class="list-disc pl-5 mb-3"></ul>
+    <div class="flex gap-2">
+      <input id="goalInput" type="text" placeholder="New goal..."
+        class="border p-2 rounded flex-1"/>
+      <button onclick="addGoal()" 
+        class="bg-blue-500 text-white px-4 py-2 rounded">Add</button>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="bg-white rounded-2xl shadow p-6 mb-6">
+    <h2 class="text-xl font-semibold mb-4">⚠️ Alerts</h2>
+    <ul id="alertsList" class="list-disc pl-5 text-red-600"></ul>
+  </div>
+
+  <!-- Transactions -->
+  <div class="bg-white rounded-2xl shadow p-6 mb-6">
+    <h2 class="text-xl font-semibold mb-4">💳 Transactions</h2>
+    <ul id="txList" class="list-disc pl-5 mb-3"></ul>
+    <div class="flex gap-2">
+      <input id="txInput" type="text" placeholder="e.g. Food - 200"
+        class="border p-2 rounded flex-1"/>
+      <button onclick="addTransaction()" 
+        class="bg-green-500 text-white px-4 py-2 rounded">Add</button>
+    </div>
+  </div>
+
+  <script>
+    // Spending Forecast Chart
+    const forecastCtx = document.getElementById('forecastChart');
+    new Chart(forecastCtx, {
+      type: 'line',
+      data: {
+        labels: ['Week 1','Week 2','Week 3','Week 4'],
+        datasets: [{
+          label: 'Forecast (₹)',
+          data: [1200, 1400, 1600, 1900],
+          borderColor: 'blue',
+          backgroundColor: 'rgba(59,130,246,0.2)',
+          fill: true
+        }]
+      }
+    });
+
+    // Expense Breakdown Chart
+    const expenseCtx = document.getElementById('expenseChart');
+    new Chart(expenseCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Food', 'Transport', 'Shopping', 'Bills'],
+        datasets: [{
+          label: 'Expenses (₹)',
+          data: [500, 300, 700, 400],
+          backgroundColor: ['#f87171','#34d399','#60a5fa','#fbbf24']
+        }]
+      }
+    });
+
+    // Goals
+    function addGoal() {
+      const goalInput = document.getElementById('goalInput');
+      if (goalInput.value.trim() !== '') {
+        const li = document.createElement('li');
+        li.textContent = goalInput.value;
+        document.getElementById('goalsList').appendChild(li);
+        goalInput.value = '';
+      }
+    }
+
+    // Transactions + Alerts
+    function addTransaction() {
+      const txInput = document.getElementById('txInput');
+      if (txInput.value.trim() !== '') {
+        const li = document.createElement('li');
+        li.textContent = txInput.value;
+        document.getElementById('txList').appendChild(li);
+
+        // Simple budget alert example
+        const amount = parseInt(txInput.value.split('-')[1]);
+        if (amount && amount > 500) {
+          const alertLi = document.createElement('li');
+          alertLi.textContent = `High spending alert: ${txInput.value}`;
+          document.getElementById('alertsList').appendChild(alertLi);
+        }
+        txInput.value = '';
+      }
+    }
+  </script>
+</body>
+</html>
